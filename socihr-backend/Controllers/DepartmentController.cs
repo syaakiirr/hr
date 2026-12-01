@@ -69,8 +69,10 @@ public class DepartmentController : ControllerBase
             if (department == null)
                 return NotFound(new { message = "Department not found." });
 
-            // Check if any staff still assigned to this department
-            var inUse = await _db.Staff.AnyAsync(s => s.Department == department.DepartmentName);
+            // Check if any staff still assigned to this department (case/whitespace-insensitive)
+            var deptName = department.DepartmentName.Trim().ToLower();
+            var inUse = await _db.Staff.AnyAsync(s =>
+                s.Department != null && s.Department.Trim().ToLower() == deptName);
             if (inUse)
                 return BadRequest(new { message = "Cannot delete department — staff members are still assigned to it. Reassign them first." });
 
